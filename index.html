@@ -28,8 +28,8 @@
     color: var(--text-light);
   }
   .eyebrow { color: var(--gold); font-weight: 600; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 12px; }
-  h2 { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(32px, 8vw, 52px); line-height: 1.1; margin-bottom: 8px; }
-  .tagline { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(18px, 4.5vw, 24px); font-weight: 600; margin-bottom: 16px; }
+  h2 { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; margin-bottom: 8px; }
+  .tagline { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(15px, 3.4vw, 18px); font-weight: 600; margin-bottom: 14px; }
 
   .in-row { display: flex; gap: 10px; max-width: 760px; margin: 0 auto; }
   .in-row input, .ask-row textarea {
@@ -40,6 +40,7 @@
     padding: 13px 16px;
     color: #fff; font: 16px 'Inter', Arial, sans-serif; outline: none;
   }
+  .in-row input { height: 64px; }
   .in-row input:focus, .ask-row textarea:focus { border-color: var(--gold); }
   .mic {
     flex: none; width: 52px; border-radius: 16px; cursor: pointer;
@@ -58,20 +59,20 @@
   .btn:hover { filter: brightness(1.08); }
   .btn-gold { background: var(--gold); color: var(--green-dark); }
   .btn-small { font-size: 14px; padding: 8px 16px; }
-  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 760px; margin: 0 auto 10px; }
-  .kinds .btn { width: 100%; padding: 13px 10px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 10px; max-width: 760px; margin: 2px auto 10px; }
+  .kinds .btn { font-size: 15px; padding: 11px 20px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
   .kinds .btn.dim { opacity: .45; }
   .kinds.flash .btn:not(.dim) { animation: pulse .6s ease-in-out 2; }
-  @media (max-width: 560px) { .kinds { grid-template-columns: 1fr 1fr; } }
-  .learn-btn { width: 100%; max-width: 760px; margin: 0 auto 12px; display: block; font-size: 16px; }
+  @media (max-width: 560px) { .kinds { grid-template-columns: 1fr 1fr; width: 100%; } .kinds .btn { width: 100%; } }
+  .learn-btn { display: none; margin: 14px auto 0; background: none; border: 0; color: var(--gold-soft); font: 600 15px 'Inter', Arial, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-  .bar { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; margin-bottom: 4px; }
+  .bar { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13.5px; }
   .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
   .switch input { display: none; }
-  .track { width: 42px; height: 24px; border-radius: 999px; background: rgba(255,255,255,.25); position: relative; transition: background .2s; }
-  .track:after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .track { width: 36px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.25); position: relative; transition: background .2s; }
+  .track:after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s; }
   .switch input:checked + .track { background: var(--gold); }
-  .switch input:checked + .track:after { left: 21px; }
+  .switch input:checked + .track:after { left: 19px; }
   .left { color: var(--gold-soft); font-weight: 600; }
 
   .error { color: #ffd2d2; font-size: 14px; margin: 8px auto 0; max-width: 600px; }
@@ -95,8 +96,9 @@
   }
   .tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
   .line { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 600; }
-  .punch { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 700; margin-top: 12px; opacity: 0; transition: opacity .5s; }
-  .punch.show { opacity: 1; }
+  .punch { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 700; margin-top: 12px; display: none; }
+  .punch.show { display: block; animation: fadein .5s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
   .care { font-size: 17px; line-height: 1.55; color: #fff; }
   .pic { margin: 14px auto 0; max-width: 420px; }
   .pic img { width: 100%; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: block; }
@@ -118,7 +120,7 @@
 
   /* Learn to Be Funny */
   .learn {
-    display: none; text-align: left; max-width: 760px; margin: 0 auto 12px;
+    display: none; text-align: left; max-width: 760px; margin: 12px auto 0;
     background: rgba(4, 20, 14, 0.5); border: 1px solid rgba(240,177,61,.4);
     border-radius: 20px; padding: 18px 18px 16px;
   }
@@ -156,31 +158,6 @@
     <button class="btn btn-gold" data-k="joke" onclick="getLaugh('joke')">&#128514; Joke</button>
     <button class="btn btn-gold" data-k="image" onclick="getLaugh('image')">&#128444;&#65039; Funny Image</button>
   </div>
-  <button class="btn learn-btn" id="nlLearnBtn" onclick="toggleLearn()">&#127908; Learn to Be Funny</button>
-
-  <div class="learn" id="nlLearn">
-    <h3>The Secret to Making People Laugh</h3>
-    <ol>
-      <li><b>Timing is everything.</b> Pause for a beat right before the punchline. <em>Timing</em> just means when you say it, and that tiny pause builds the moment.</li>
-      <li><b>Use the rule of three.</b> Name two normal things, then a surprise: "I need coffee, sleep, and a nap from my nap."</li>
-      <li><b>Keep it short.</b> The fewer words before the punchline, the bigger the laugh.</li>
-      <li><b>Know your room.</b> What works at a family dinner may flop at work. <em>Reading the room</em> means watching faces and adjusting.</li>
-      <li><b>Laugh at yourself, not others.</b> Gentle humor about your own quirks makes people relax. Jokes at someone else's expense make them tense.</li>
-      <li><b>Be specific.</b> "My car" is fine, but "my minivan with one hubcap and a mystery smell" is funny. Details paint the picture.</li>
-      <li><b>Commit to it.</b> Say it with confidence and never explain the joke. If it flops, a smile and "Tough crowd!" wins people back.</li>
-      <li><b>Use a callback.</b> Bring back something funny from earlier in the conversation. A <em>callback</em> makes people feel like they're in on the joke.</li>
-    </ol>
-    <label class="ask-label" for="nlAsk">Got a question about being funny?</label>
-    <div class="ask-row">
-      <textarea id="nlAsk" maxlength="500"></textarea>
-      <button class="mic" type="button" aria-label="Say your question" onclick="listen('nlAsk', this)">&#127908;</button>
-    </div>
-    <p class="ask-hint">Like: how do I open a toast with a laugh? &middot; how do I break the ice at a new job?</p>
-    <div class="row"><button class="btn btn-gold btn-small" id="nlAskBtn" onclick="askCoach()">Ask</button><button class="btn btn-small" onclick="toggleLearn()">Close</button></div>
-    <div class="wait" id="nlAskWait"><div class="hourglass"></div><div class="wait-msg">Thinking of something good&hellip;</div></div>
-    <div class="answer" id="nlAnswer"></div>
-  </div>
-
   <div class="bar">
     <label class="switch"><input type="checkbox" id="nlTrack" onchange="trackToggle()"><span class="track"></span> &#128266; Laugh Track</label>
     <span class="left" id="nlLeft">&#128516; 3 laughs left</span>
@@ -218,6 +195,31 @@
         <button class="btn" onclick="different()">Try Something Different</button>
       </div>
     </div>
+  </div>
+
+  <button class="learn-btn" id="nlLearnBtn" onclick="toggleLearn()">&#127908; Learn to Be Funny &rarr;</button>
+
+  <div class="learn" id="nlLearn">
+    <h3>The Secret to Making People Laugh</h3>
+    <ol>
+      <li><b>Timing is everything.</b> Pause for a beat right before the punchline. <em>Timing</em> just means when you say it, and that tiny pause builds the moment.</li>
+      <li><b>Use the rule of three.</b> Name two normal things, then a surprise: "I need coffee, sleep, and a nap from my nap."</li>
+      <li><b>Keep it short.</b> The fewer words before the punchline, the bigger the laugh.</li>
+      <li><b>Know your room.</b> What works at a family dinner may flop at work. <em>Reading the room</em> means watching faces and adjusting.</li>
+      <li><b>Laugh at yourself, not others.</b> Gentle humor about your own quirks makes people relax. Jokes at someone else's expense make them tense.</li>
+      <li><b>Be specific.</b> "My car" is fine, but "my minivan with one hubcap and a mystery smell" is funny. Details paint the picture.</li>
+      <li><b>Commit to it.</b> Say it with confidence and never explain the joke. If it flops, a smile and "Tough crowd!" wins people back.</li>
+      <li><b>Use a callback.</b> Bring back something funny from earlier in the conversation. A <em>callback</em> makes people feel like they're in on the joke.</li>
+    </ol>
+    <label class="ask-label" for="nlAsk">Got a question about being funny?</label>
+    <div class="ask-row">
+      <textarea id="nlAsk" maxlength="500"></textarea>
+      <button class="mic" type="button" aria-label="Say your question" onclick="listen('nlAsk', this)">&#127908;</button>
+    </div>
+    <p class="ask-hint">Like: how do I open a toast with a laugh? &middot; how do I break the ice at a new job?</p>
+    <div class="row"><button class="btn btn-gold btn-small" id="nlAskBtn" onclick="askCoach()">Ask</button><button class="btn btn-small" onclick="toggleLearn()">Close</button></div>
+    <div class="wait" id="nlAskWait"><div class="hourglass"></div><div class="wait-msg">Thinking of something good&hellip;</div></div>
+    <div class="answer" id="nlAnswer"></div>
   </div>
 
   <div class="end" id="nlEnd">
@@ -362,6 +364,7 @@
     }
     if (j.asked === 'image' && !isCare) body.insertAdjacentHTML('beforeend', '<div class="pic" id="nlPic"></div>');
     $('nlStage').style.display = 'block';
+    $('nlLearnBtn').style.display = 'inline-block';
     sendHeight();
   }
 
@@ -454,7 +457,7 @@
   function toggleLearn() {
     const box = $('nlLearn'), open = box.style.display === 'block';
     box.style.display = open ? 'none' : 'block';
-    $('nlLearnBtn').innerHTML = open ? '&#127908; Learn to Be Funny' : '&#10005; Close Learn to Be Funny';
+    $('nlLearnBtn').innerHTML = open ? '&#127908; Learn to Be Funny &rarr;' : '&#10005; Close Learn to Be Funny';
     sendHeight();
   }
   async function askCoach() {
