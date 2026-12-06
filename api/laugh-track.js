@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   const key = `lwlaugh:sfx:${n}`;
   let b64 = await redis(["GET", key]);
   if (!b64) {
-    if (!process.env.ELEVENLABS_API_KEY) return res.status(500).end();
+    if (!process.env.ELEVENLABS_API_KEY) return res.status(500).json({ error: "ELEVENLABS_API_KEY is missing in Vercel." });
     // a short lock so two visitors at once don't both make it
     const locked = await redis(["SET", key + ":lock", "1", "NX", "EX", 60]);
     if (R_URL && locked === null) return res.status(503).setHeader("Retry-After", "5").end();
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
         headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY, "Content-Type": "application/json", Accept: "audio/mpeg" },
         body: JSON.stringify({ text: SOUNDS[n].text, duration_seconds: SOUNDS[n].sec, prompt_influence: 0.5 }),
       });
-      if (!r.ok) { console.error("sfx error:", r.status, (await r.text()).slice(0, 300)); return res.status(502).end(); }
+      if (!r.ok) { const detail = (await r.text()).slice(0, 300); console.error("sfx error:", r.status, detail); return res.status(502).json({ error: "ElevenLabs said no", code: r.status, detail }); }
       b64 = Buffer.from(await r.arrayBuffer()).toString("base64");
       await redis(["SET", key, b64]);
     } finally {

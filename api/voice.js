@@ -53,7 +53,7 @@ async function voiceList() {
   if (cached) { try { memVoices = JSON.parse(cached); memAt = Date.now(); return memVoices; } catch {} }
   const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY } });
   const data = await r.json();
-  if (!r.ok) throw new Error("voice list " + r.status);
+  if (!r.ok) { const e = new Error("voice list"); e.code = r.status; e.detail = JSON.stringify(data).slice(0, 200); throw e; }
   const list = (data.voices || [])
     .filter((v) => v.category !== "cloned")
     .filter((v) => !EXCLUDE.includes(v.voice_id))
@@ -98,15 +98,16 @@ export default async function handler(req, res) {
       body: JSON.stringify({ text, model_id: TTS_MODEL, voice_settings: { stability: 0.35, similarity_boost: 0.75, style: 0.45 } }),
     });
     if (!r.ok) {
-      console.error("tts error:", r.status, (await r.text()).slice(0, 300));
-      return res.status(502).json({ error: "The voice got the giggles. Please try again." });
+      const detail = (await r.text()).slice(0, 300);
+      console.error("tts error:", r.status, detail);
+      return res.status(502).json({ error: "The voice got the giggles. Please try again.", code: "tts-" + r.status, detail });
     }
     const buf = Buffer.from(await r.arrayBuffer());
     const n = await redis(["INCR", ipKey]); if (n === 1) await redis(["EXPIRE", ipKey, 3700]);
     const g = await redis(["INCR", gKey]); if (g === 1) await redis(["EXPIRE", gKey, 90000]);
     return res.status(200).json({ voice: v.id, name: v.name, audio: buf.toString("base64") });
   } catch (e) {
-    console.error("voice error:", e && e.message);
-    return res.status(502).json({ error: "The voice got the giggles. Please try again." });
+    console.error("voice error:", e && e.message, e && e.detail);
+    return res.status(502).json({ error: "The voice got the giggles. Please try again.", code: (e && e.code) ? "voices-" + e.code : "voice", detail: (e && (e.detail || e.message)) || "" });
   }
 }
