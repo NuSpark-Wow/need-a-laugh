@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Need a Laugh? | Learn...Wow!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #082a1f;
+    --green: #0f3d2e;
+    --green-mid: #1a5a43;
+    --gold: #f0b13d;
+    --gold-soft: #f5cd7a;
+    --text-light: #e3f1ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; background: transparent; }
+  /* same size as the other Learn...Wow! home page widgets */
+  .nl-card {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, var(--green-mid) 0%, var(--green) 55%, var(--green-dark) 100%);
+    border-radius: 28px;
+    padding: 26px 22px 24px;
+    text-align: center;
+    color: var(--text-light);
+  }
+  .eyebrow { color: var(--gold); font-weight: 600; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 12px; }
+  h2 { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(32px, 8vw, 52px); line-height: 1.1; margin-bottom: 8px; }
+  .tagline { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(18px, 4.5vw, 24px); font-weight: 600; margin-bottom: 16px; }
+
+  .in-row { display: flex; gap: 10px; max-width: 760px; margin: 0 auto; }
+  .in-row input, .ask-row textarea {
+    flex: 1; min-width: 0;
+    background: rgba(4, 20, 14, 0.55);
+    border: 2px solid rgba(240,177,61,0.45);
+    border-radius: 18px;
+    padding: 13px 16px;
+    color: #fff; font: 16px 'Inter', Arial, sans-serif; outline: none;
+  }
+  .in-row input:focus, .ask-row textarea:focus { border-color: var(--gold); }
+  .mic {
+    flex: none; width: 52px; border-radius: 16px; cursor: pointer;
+    background: transparent; border: 2px solid var(--gold); color: var(--gold); font-size: 22px;
+  }
+  .mic.on { background: var(--gold); color: var(--green-dark); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .examples { font-size: 13.5px; margin: 8px auto 16px; max-width: 760px; opacity: 0.9; }
+  .examples i { color: var(--gold-soft); font-style: normal; }
+
+  .btn {
+    font-family: 'Inter', Arial, sans-serif; font-weight: 600; font-size: 17px;
+    border-radius: 999px; padding: 13px 22px; cursor: pointer;
+    border: 2px solid var(--gold); background: transparent; color: var(--gold);
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-gold { background: var(--gold); color: var(--green-dark); }
+  .btn-small { font-size: 14px; padding: 8px 16px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 760px; margin: 0 auto 10px; }
+  .kinds .btn { width: 100%; padding: 13px 10px; }
+  .kinds .btn.dim { opacity: .45; }
+  .kinds.flash .btn:not(.dim) { animation: pulse .6s ease-in-out 2; }
+  @media (max-width: 560px) { .kinds { grid-template-columns: 1fr 1fr; } }
+  .learn-btn { width: 100%; max-width: 760px; margin: 0 auto 12px; display: block; font-size: 16px; }
+
+  .bar { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; margin-bottom: 4px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .switch input { display: none; }
+  .track { width: 42px; height: 24px; border-radius: 999px; background: rgba(255,255,255,.25); position: relative; transition: background .2s; }
+  .track:after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch input:checked + .track { background: var(--gold); }
+  .switch input:checked + .track:after { left: 21px; }
+  .left { color: var(--gold-soft); font-weight: 600; }
+
+  .error { color: #ffd2d2; font-size: 14px; margin: 8px auto 0; max-width: 600px; }
+
+  /* moving hourglass */
+  .wait { display: none; flex-direction: column; align-items: center; gap: 12px; padding: 22px 10px 8px; }
+  .hourglass { width: 46px; height: 64px; position: relative; animation: flip 2.4s ease-in-out infinite; }
+  .hourglass:before, .hourglass:after { content:""; position:absolute; left:0; width:46px; height:30px; border:3px solid var(--gold); box-sizing:border-box; }
+  .hourglass:before { top:0; border-radius: 4px 4px 50% 50% / 4px 4px 100% 100%; background: linear-gradient(var(--gold-soft),var(--gold-soft)) center bottom / 100% 0 no-repeat; animation: drain 2.4s linear infinite; }
+  .hourglass:after { bottom:0; border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px; background: linear-gradient(var(--gold-soft),var(--gold-soft)) center bottom / 100% 0 no-repeat; animation: fill 2.4s linear infinite; }
+  @keyframes drain { 0% { background-size: 100% 70%; } 80%,100% { background-size: 100% 0; } }
+  @keyframes fill { 0% { background-size: 100% 0; } 80%,100% { background-size: 100% 70%; } }
+  @keyframes flip { 0%,80% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+  .wait-msg { font-size: 15px; color: var(--gold-soft); font-weight: 600; }
+
+  /* the laugh */
+  .stage {
+    display: none; max-width: 760px; margin: 14px auto 0;
+    background: rgba(4, 20, 14, 0.5); border: 1px solid rgba(240,177,61,.4);
+    border-radius: 20px; padding: 20px 18px 18px;
+  }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .line { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 600; }
+  .punch { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 700; margin-top: 12px; opacity: 0; transition: opacity .5s; }
+  .punch.show { opacity: 1; }
+  .care { font-size: 17px; line-height: 1.55; color: #fff; }
+  .pic { margin: 14px auto 0; max-width: 420px; }
+  .pic img { width: 100%; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: block; }
+  .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .voice-name { font-size: 12.5px; opacity: .8; margin-top: 6px; min-height: 16px; }
+  .rate-q { font-size: 14px; font-weight: 600; color: var(--gold-soft); margin-top: 16px; }
+  .rate .btn.picked { background: var(--gold); color: var(--green-dark); }
+  .why { display: none; margin-top: 10px; }
+  .why .btn { border-color: rgba(240,177,61,.6); }
+  .thanks { font-size: 14px; color: var(--gold-soft); margin-top: 8px; min-height: 0; }
+
+  .end {
+    display: none; max-width: 760px; margin: 14px auto 0;
+    background: rgba(4, 20, 14, 0.5); border: 2px solid var(--gold);
+    border-radius: 20px; padding: 22px 18px;
+  }
+  .end .big { font-family: 'Fraunces', Georgia, serif; font-size: clamp(22px, 5.5vw, 30px); color: #fff; margin-bottom: 6px; }
+  .end a { text-decoration: none; display: inline-block; margin-top: 14px; }
+
+  /* Learn to Be Funny */
+  .learn {
+    display: none; text-align: left; max-width: 760px; margin: 0 auto 12px;
+    background: rgba(4, 20, 14, 0.5); border: 1px solid rgba(240,177,61,.4);
+    border-radius: 20px; padding: 18px 18px 16px;
+  }
+  .learn h3 { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(20px, 5vw, 26px); text-align: center; margin-bottom: 12px; }
+  .learn ol { padding-left: 22px; }
+  .learn li { margin-bottom: 9px; line-height: 1.5; font-size: 15px; }
+  .learn li b { color: var(--gold-soft); }
+  .learn em { color: #fff; }
+  .ask-label { display: block; font-size: 14px; font-weight: 600; color: var(--gold-soft); margin: 14px 0 8px; }
+  .ask-row { display: flex; gap: 10px; }
+  .ask-row textarea { min-height: 70px; resize: vertical; }
+  .ask-hint { font-size: 13px; opacity: .85; margin-top: 6px; }
+  .answer { display: none; margin-top: 12px; background: #fff; color: #1d2b25; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.55; }
+  .answer ul { padding-left: 20px; margin: 6px 0; }
+  .answer li { margin-bottom: 6px; }
+  .answer strong { color: var(--green); }
+  .learn .row { justify-content: center; }
+</style>
+</head>
+<body>
+<section class="nl-card" id="nlCard">
+  <div class="eyebrow">Learn...Wow! Laugh Break</div>
+  <h2>Need a Laugh?</h2>
+  <p class="tagline">Tell me anything.</p>
+
+  <div class="in-row">
+    <input type="text" id="nlTopic" maxlength="200" autocomplete="off" aria-label="Your topic (optional)">
+    <button class="mic" id="nlMic" type="button" aria-label="Say your topic" onclick="listen('nlTopic', this)">&#127908;</button>
+  </div>
+  <p class="examples">Try: <i>my dog</i> &middot; <i>Mondays</i> &middot; <i>cooking dinner</i> &middot; or leave it blank and tap a button</p>
+
+  <div class="kinds" id="nlKinds">
+    <button class="btn btn-gold" data-k="pun" onclick="getLaugh('pun')">&#128540; Pun</button>
+    <button class="btn btn-gold" data-k="riddle" onclick="getLaugh('riddle')">&#129300; Riddle</button>
+    <button class="btn btn-gold" data-k="joke" onclick="getLaugh('joke')">&#128514; Joke</button>
+    <button class="btn btn-gold" data-k="image" onclick="getLaugh('image')">&#128444;&#65039; Funny Image</button>
+  </div>
+  <button class="btn learn-btn" id="nlLearnBtn" onclick="toggleLearn()">&#127908; Learn to Be Funny</button>
+
+  <div class="learn" id="nlLearn">
+    <h3>The Secret to Making People Laugh</h3>
+    <ol>
+      <li><b>Timing is everything.</b> Pause for a beat right before the punchline. <em>Timing</em> just means when you say it, and that tiny pause builds the moment.</li>
+      <li><b>Use the rule of three.</b> Name two normal things, then a surprise: "I need coffee, sleep, and a nap from my nap."</li>
+      <li><b>Keep it short.</b> The fewer words before the punchline, the bigger the laugh.</li>
+      <li><b>Know your room.</b> What works at a family dinner may flop at work. <em>Reading the room</em> means watching faces and adjusting.</li>
+      <li><b>Laugh at yourself, not others.</b> Gentle humor about your own quirks makes people relax. Jokes at someone else's expense make them tense.</li>
+      <li><b>Be specific.</b> "My car" is fine, but "my minivan with one hubcap and a mystery smell" is funny. Details paint the picture.</li>
+      <li><b>Commit to it.</b> Say it with confidence and never explain the joke. If it flops, a smile and "Tough crowd!" wins people back.</li>
+      <li><b>Use a callback.</b> Bring back something funny from earlier in the conversation. A <em>callback</em> makes people feel like they're in on the joke.</li>
+    </ol>
+    <label class="ask-label" for="nlAsk">Got a question about being funny?</label>
+    <div class="ask-row">
+      <textarea id="nlAsk" maxlength="500"></textarea>
+      <button class="mic" type="button" aria-label="Say your question" onclick="listen('nlAsk', this)">&#127908;</button>
+    </div>
+    <p class="ask-hint">Like: how do I open a toast with a laugh? &middot; how do I break the ice at a new job?</p>
+    <div class="row"><button class="btn btn-gold btn-small" id="nlAskBtn" onclick="askCoach()">Ask</button><button class="btn btn-small" onclick="toggleLearn()">Close</button></div>
+    <div class="wait" id="nlAskWait"><div class="hourglass"></div><div class="wait-msg">Thinking of something good&hellip;</div></div>
+    <div class="answer" id="nlAnswer"></div>
+  </div>
+
+  <div class="bar">
+    <label class="switch"><input type="checkbox" id="nlTrack" onchange="trackToggle()"><span class="track"></span> &#128266; Laugh Track</label>
+    <span class="left" id="nlLeft">&#128516; 3 laughs left</span>
+  </div>
+  <div class="error" id="nlError"></div>
+
+  <div class="wait" id="nlWait"><div class="hourglass"></div><div class="wait-msg" id="nlWaitMsg">Warming up the crowd&hellip;</div></div>
+
+  <div class="stage" id="nlStage">
+    <div class="tag" id="nlTag"></div>
+    <div id="nlBody"></div>
+    <div class="row" id="nlPlayRow">
+      <button class="btn btn-small" id="nlHear" onclick="hearIt()">&#128266; Hear It</button>
+    </div>
+    <div class="voice-name" id="nlVoice"></div>
+    <div id="nlAfter">
+      <div class="rate-q">Was it funny?</div>
+      <div class="row rate" id="nlRate">
+        <button class="btn btn-small" onclick="rate(this,'haha')">Haha</button>
+        <button class="btn btn-small" onclick="rate(this,'ok')">Ok, you tried</button>
+        <button class="btn btn-small" onclick="rate(this,'meh')">Meh</button>
+      </div>
+      <div class="why" id="nlWhy">
+        <div class="row">
+          <button class="btn btn-small" onclick="retry('too corny')">Too corny</button>
+          <button class="btn btn-small" onclick="retry('didn\'t get it')">Didn't get it</button>
+          <button class="btn btn-small" onclick="retry('heard it before')">Heard it before</button>
+          <button class="btn btn-small" onclick="retry('not my style')">Not my style</button>
+        </div>
+        <div class="row"><button class="btn btn-gold btn-small" onclick="retry('')">Just try again</button></div>
+      </div>
+      <div class="thanks" id="nlThanks"></div>
+      <div class="row">
+        <button class="btn btn-gold" id="nlAnother" onclick="getLaugh(kind)">Another Joke</button>
+        <button class="btn" onclick="different()">Try Something Different</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="end" id="nlEnd">
+    <div class="big">That's your three!</div>
+    <div>Leave 'em laughing, right? Come back anytime.</div>
+  </div>
+</section>
+
+<script>
+  const MAX = 3;
+  const LABEL = { pun: 'Pun', riddle: 'Riddle', joke: 'Joke', image: 'Funny Image' };
+  const TAG = { pun: 'A Pun', riddle: 'A Riddle', joke: 'A Joke', image: 'A Funny Image', redirect: '', care: '' };
+  const WAIT = { pun: 'Sharpening the wordplay…', riddle: 'Thinking up a puzzler…', joke: 'Warming up the crowd…', image: 'Writing something silly…' };
+  const $ = (id) => document.getElementById(id);
+
+  let kind = 'joke', left = MAX, busy = false, told = [], current = null;
+  let lastVoice = '', roundVoice = '', revealed = false, heardRound = false;
+
+  // ---------- sound players (unlocked on the first tap so phones allow them later) ----------
+  const voicePlayer = new Audio(), sfxPlayer = new Audio();
+  let unlocked = false;
+  function silentWav() {
+    const b = new Uint8Array(46); const v = new DataView(b.buffer);
+    const s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 38, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, 2, true);
+    let bin = ''; b.forEach((x) => bin += String.fromCharCode(x));
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+  function unlock() {
+    if (unlocked) return; unlocked = true;
+    const w = silentWav();
+    [voicePlayer, sfxPlayer].forEach((p) => { p.src = w; p.play().then(() => p.pause()).catch(() => {}); });
+  }
+  document.addEventListener('pointerdown', unlock, { once: true });
+
+  // ---------- laugh track ----------
+  function trackOn() { return $('nlTrack').checked; }
+  function trackToggle() {
+    unlock();
+    if (trackOn()) { for (let i = 0; i < 5; i++) fetch('/api/laugh-track?n=' + i).catch(() => {}); } // warm them up
+  }
+  function laugh(isPun) {
+    if (!trackOn()) return;
+    const n = isPun ? 4 : Math.floor(Math.random() * 4);
+    sfxPlayer.src = '/api/laugh-track?n=' + n;
+    sfxPlayer.play().catch(() => {});
+  }
+
+  // ---------- microphone ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) document.querySelectorAll('.mic').forEach((m) => m.style.display = 'none');
+  let rec = null;
+  function listen(targetId, btn) {
+    if (!SR) return;
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+    const box = $(targetId);
+    btn.classList.add('on');
+    rec.onresult = (e) => { box.value = Array.from(e.results).map((r) => r[0].transcript).join(' '); };
+    rec.onerror = () => {};
+    rec.onend = () => { btn.classList.remove('on'); rec = null; };
+    try { rec.start(); } catch (e) { btn.classList.remove('on'); rec = null; }
+  }
+
+  // ---------- helpers ----------
+  function showError(t) { $('nlError').textContent = t || ''; sendHeight(); }
+  function setLeft(n) {
+    left = Math.max(0, Math.min(left, n));
+    $('nlLeft').innerHTML = left === 1 ? '&#128516; 1 laugh left' : '&#128516; ' + left + ' laughs left';
+  }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function showEnd() {
+    $('nlStage').style.display = 'none'; $('nlWait').style.display = 'none';
+    $('nlKinds').querySelectorAll('.btn').forEach((b) => { b.disabled = true; b.style.opacity = '.4'; });
+    $('nlEnd').style.display = 'block'; sendHeight();
+  }
+  function stopVoice() { voicePlayer.pause(); voicePlayer.onended = null; $('nlHear').innerHTML = '&#128266; Hear It'; }
+
+  // ---------- get a laugh ----------
+  async function getLaugh(k, reason) {
+    unlock();
+    if (busy) return;
+    if (left <= 0) return showEnd();
+    kind = k; busy = true; showError('');
+    stopVoice();
+    $('nlKinds').classList.remove('flash');
+    $('nlKinds').querySelectorAll('.btn').forEach((b) => b.classList.remove('dim'));
+    $('nlStage').style.display = 'none';
+    $('nlWaitMsg').textContent = WAIT[k];
+    $('nlWait').style.display = 'flex'; sendHeight();
+    try {
+      const r = await fetch('/api/laugh', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: k, topic: $('nlTopic').value.trim(), reason: reason || '', told }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429 && j.limit) { setLeft(0); busy = false; return showEnd(); }
+      if (!r.ok) throw new Error(j.error || 'The joke got stage fright. Please try again.');
+      current = j;
+      if (j.kind !== 'care') { setLeft(typeof j.left === 'number' ? j.left : left - 1); told.push(j.text + (j.reveal ? ' / ' + j.reveal : '')); }
+      render(j);
+      if (k === 'image' && (j.ticket || j.prompt) && j.kind !== 'care') await drawPicture(j);
+    } catch (e) {
+      $('nlWait').style.display = 'none';
+      showError(e.message);
+    }
+    busy = false; sendHeight();
+  }
+
+  function render(j) {
+    $('nlWait').style.display = 'none';
+    revealed = false; heardRound = false; roundVoice = '';
+    $('nlVoice').textContent = ''; $('nlThanks').textContent = '';
+    $('nlWhy').style.display = 'none';
+    $('nlRate').querySelectorAll('.btn').forEach((b) => b.classList.remove('picked'));
+    const body = $('nlBody');
+    const isCare = j.kind === 'care';
+    $('nlTag').textContent = isCare ? '' : TAG[j.asked] || '';
+    $('nlAfter').style.display = isCare ? 'none' : 'block';
+    $('nlPlayRow').style.display = isCare ? 'none' : 'flex';
+    $('nlAnother').textContent = 'Another ' + LABEL[j.asked];
+
+    if (isCare) {
+      body.innerHTML = '<p class="care">' + esc(j.text) + '</p>';
+    } else if (j.kind === 'redirect') {
+      // a playful steer, then the clean laugh they asked for
+      body.innerHTML = '<p class="care" style="margin-bottom:10px">' + esc(j.text) + '</p><div class="line">' + esc(j.reveal) + '</div>';
+      if (j.asked !== 'image') setTimeout(() => laugh(j.asked === 'pun'), 400);
+    } else if (j.kind === 'pun') {
+      body.innerHTML = '<div class="line">' + esc(j.text) + '</div>';
+      setTimeout(() => laugh(true), 500);
+    } else if (j.kind === 'joke') {
+      body.innerHTML = '<div class="line">' + esc(j.text) + '</div><div class="punch" id="nlPunch">' + esc(j.reveal) + '</div>';
+      setTimeout(() => { const p = $('nlPunch'); if (p) { p.classList.add('show'); laugh(false); sendHeight(); } }, 1700);
+    } else if (j.kind === 'riddle') {
+      body.innerHTML = '<div class="line">' + esc(j.text) + '</div><div class="punch" id="nlPunch">' + esc(j.reveal) + '</div>' +
+        '<div class="row" id="nlRevealRow"><button class="btn btn-gold btn-small" onclick="reveal()">Reveal Answer</button></div>';
+    } else {
+      body.innerHTML = '<div class="line">' + esc(j.text) + '</div>';
+    }
+    if (j.asked === 'image' && !isCare) body.insertAdjacentHTML('beforeend', '<div class="pic" id="nlPic"></div>');
+    $('nlStage').style.display = 'block';
+    sendHeight();
+  }
+
+  function reveal() {
+    revealed = true;
+    const p = $('nlPunch'); if (p) p.classList.add('show');
+    const row = $('nlRevealRow'); if (row) row.remove();
+    if (heardRound && current && current.reveal) speak(current.reveal, true); // same voice reads the answer
+    else laugh(false);
+    sendHeight();
+  }
+
+  async function drawPicture(j) {
+    const pic = $('nlPic'); if (!pic) return;
+    pic.innerHTML = '<div class="wait" style="display:flex"><div class="hourglass"></div><div class="wait-msg">Drawing something silly&hellip;</div></div>';
+    sendHeight();
+    try {
+      const r = await fetch('/api/image', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket: j.ticket, prompt: j.prompt || '' }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.data) throw new Error(d.error || 'The picture didn’t come out this time.');
+      const img = new Image();
+      img.alt = j.reveal || j.text;
+      img.onload = () => { sendHeight(); laugh(false); };
+      img.src = 'data:' + d.type + ';base64,' + d.data;
+      pic.innerHTML = ''; pic.appendChild(img);
+    } catch (e) {
+      pic.innerHTML = '<p class="thanks">' + esc(e.message) + '</p>';
+    }
+    sendHeight();
+  }
+
+  // ---------- read it out loud ----------
+  function spokenText() {
+    const j = current; if (!j) return '';
+    if (j.kind === 'redirect') return j.reveal;
+    if (j.kind === 'joke') return j.text + ' ... ' + j.reveal;
+    if (j.kind === 'riddle') return revealed ? j.text + ' ... ' + j.reveal : j.text;
+    return j.text;
+  }
+  function hearIt() {
+    unlock();
+    if (!voicePlayer.paused) return stopVoice();
+    if (current && current.kind === 'joke') { const p = $('nlPunch'); if (p) p.classList.add('show'); }
+    heardRound = true;
+    speak(spokenText(), !!roundVoice);
+  }
+  async function speak(text, sameVoice) {
+    if (!text) return;
+    const btn = $('nlHear');
+    btn.innerHTML = '&#9203; Getting a voice&hellip;';
+    try {
+      const r = await fetch('/api/voice', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice: sameVoice ? roundVoice : '', last: lastVoice }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.audio) throw new Error(d.error || 'The voice got the giggles. Please try again.');
+      roundVoice = d.voice; lastVoice = d.voice;
+      $('nlVoice').textContent = 'Read by ' + d.name;
+      voicePlayer.src = 'data:audio/mpeg;base64,' + d.audio;
+      voicePlayer.onended = () => { btn.innerHTML = '&#128266; Hear It'; const k = current && (current.kind === 'redirect' ? current.asked : current.kind); if (k !== 'riddle' || revealed) laugh(k === 'pun'); };
+      await voicePlayer.play();
+      btn.innerHTML = '&#9632; Stop';
+    } catch (e) {
+      btn.innerHTML = '&#128266; Hear It';
+      $('nlVoice').textContent = e.message;
+    }
+  }
+
+  // ---------- was it funny? ----------
+  function rate(btn, how) {
+    $('nlRate').querySelectorAll('.btn').forEach((b) => b.classList.remove('picked'));
+    btn.classList.add('picked');
+    $('nlWhy').style.display = how === 'meh' ? 'block' : 'none';
+    $('nlThanks').textContent = how === 'haha' ? 'Nailed it! 🎉' : how === 'ok' ? 'Fair enough. Want another?' : left > 0 ? 'Tough crowd! What missed?' : '';
+    sendHeight();
+  }
+  function retry(reason) { getLaugh(current ? current.asked : kind, reason || 'try a different angle'); }
+  function different() {
+    const k = $('nlKinds');
+    k.querySelectorAll('.btn').forEach((b) => b.classList.toggle('dim', b.dataset.k === kind));
+    k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash');
+    k.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ---------- Learn to Be Funny ----------
+  function toggleLearn() {
+    const box = $('nlLearn'), open = box.style.display === 'block';
+    box.style.display = open ? 'none' : 'block';
+    $('nlLearnBtn').innerHTML = open ? '&#127908; Learn to Be Funny' : '&#10005; Close Learn to Be Funny';
+    sendHeight();
+  }
+  async function askCoach() {
+    const q = $('nlAsk').value.trim(), out = $('nlAnswer');
+    if (q.length < 3) { out.style.display = 'block'; out.textContent = 'Type or say your question first.'; return sendHeight(); }
+    $('nlAskBtn').disabled = true; $('nlAskWait').style.display = 'flex'; out.style.display = 'none'; sendHeight();
+    try {
+      const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.html) throw new Error(d.error || 'The coach lost the punchline. Please try again.');
+      out.innerHTML = d.html;
+    } catch (e) { out.textContent = e.message; }
+    $('nlAskWait').style.display = 'none'; $('nlAskBtn').disabled = false; out.style.display = 'block'; sendHeight();
+  }
+
+  // ---------- grows the frame on the website to fit ----------
+  function sendHeight() {
+    requestAnimationFrame(() => {
+      const card = $('nlCard');
+      const h = Math.ceil(card ? card.getBoundingClientRect().height : document.body.scrollHeight);
+      try { window.parent.postMessage({ type: 'lwlaugh-height', h }, '*'); } catch (e) {}
+    });
+  }
+  if (window.ResizeObserver) { try { new ResizeObserver(sendHeight).observe($('nlCard')); } catch (e) {} }
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+</script>
+</body>
+</html>

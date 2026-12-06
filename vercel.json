@@ -1,0 +1,34 @@
+{
+  "functions": {
+    "api/laugh.js": {
+      "maxDuration": 30
+    },
+    "api/image.js": {
+      "maxDuration": 60
+    },
+    "api/voice.js": {
+      "maxDuration": 30
+    },
+    "api/laugh-track.js": {
+      "maxDuration": 60
+    },
+    "api/ask.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://nusparklearnwow.com https://*.nusparklearnwow.com https://nusparkpublishing.com https://*.nusparkpublishing.com https://nusparkmarketing.com https://*.nusparkmarketing.com"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self)"
+        }
+      ]
+    }
+  ]
+}
