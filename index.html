@@ -101,6 +101,10 @@
   .punch { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(20px, 5vw, 27px); line-height: 1.35; font-weight: 700; margin-top: 12px; display: none; }
   .punch.show { display: block; animation: fadein .5s ease; }
   @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .guess { max-width: 520px; margin: 14px auto 0; }
+  .guess .in-row input { height: 52px; }
+  .guess .mic { width: 48px; }
+  .guess-msg { font-size: 15px; font-weight: 600; margin-top: 8px; min-height: 0; color: var(--gold-soft); }
   .care { font-size: 17px; line-height: 1.55; color: #fff; }
   .pic { margin: 14px auto 0; max-width: 420px; }
   .pic img { width: 100%; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: block; }
@@ -336,7 +340,7 @@
 
   function render(j) {
     $('nlWait').style.display = 'none';
-    revealed = false; heardRound = false; roundVoice = '';
+    revealed = false; heardRound = false; roundVoice = ''; guesses = 0;
     $('nlVoice').textContent = ''; $('nlThanks').textContent = '';
     $('nlWhy').style.display = 'none';
     $('nlRate').querySelectorAll('.btn').forEach((b) => b.classList.remove('picked'));
@@ -361,7 +365,10 @@
       setTimeout(() => { const p = $('nlPunch'); if (p) { p.classList.add('show'); laugh(false); sendHeight(); } }, 1700);
     } else if (j.kind === 'riddle') {
       body.innerHTML = '<div class="line">' + esc(j.text) + '</div><div class="punch" id="nlPunch">' + esc(j.reveal) + '</div>' +
-        '<div class="row" id="nlRevealRow"><button class="btn btn-gold btn-small" onclick="reveal()">Reveal Answer</button></div>';
+        '<div class="guess" id="nlGuessBox"><div class="in-row"><input type="text" id="nlGuess" maxlength="80" autocomplete="off" aria-label="Your answer" onkeydown="if(event.key===\'Enter\')checkGuess()">' +
+        (SR ? '<button class="mic" type="button" aria-label="Say your answer" onclick="listen(\'nlGuess\', this)">&#127908;</button>' : '') +
+        '</div><p class="examples" style="margin:6px auto 0">Type or say your answer</p><div class="guess-msg" id="nlGuessMsg"></div></div>' +
+        '<div class="row" id="nlRevealRow"><button class="btn btn-gold btn-small" onclick="checkGuess()">Check My Answer</button><button class="btn btn-small" onclick="reveal()">Reveal Answer</button></div>';
     } else {
       body.innerHTML = '<div class="line">' + esc(j.text) + '</div>';
     }
@@ -371,10 +378,34 @@
     sendHeight();
   }
 
+  // ---------- riddle guesses (checked right here, no AI needed) ----------
+  const SKIP = new Set(['a','an','the','it','its','is','of','and','or','your','my','you','i','am','are','that','this','to','in','on']);
+  function words(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !SKIP.has(w)).map((w) => w.replace(/(es|s)$/, '')); }
+  let guesses = 0;
+  function checkGuess() {
+    const box = $('nlGuess'), msg = $('nlGuessMsg');
+    if (!box || !current) return;
+    const g = words(box.value);
+    if (!g.length) { msg.textContent = 'Type or say a guess first.'; return sendHeight(); }
+    const ans = words(current.reveal).filter((w) => w.length > 2);
+    const right = ans.some((w) => g.includes(w)) || (g.join(' ').length > 2 && words(current.reveal).join(' ').includes(g.join(' ')));
+    guesses++;
+    if (right) {
+      msg.textContent = 'You got it! \uD83C\uDF89';
+      reveal(true);
+    } else {
+      msg.textContent = guesses >= 3 ? 'Not quite. Tap Reveal Answer to see it!' : 'Not quite. Try again!';
+      box.select();
+    }
+    sendHeight();
+  }
+
   function reveal() {
     revealed = true;
     const p = $('nlPunch'); if (p) p.classList.add('show');
     const row = $('nlRevealRow'); if (row) row.remove();
+    const gb = $('nlGuess'); if (gb) gb.closest('.in-row').remove();
+    document.querySelectorAll('#nlGuessBox .examples').forEach((e) => e.remove());
     if (heardRound && current && current.reveal) speak(current.reveal, true); // same voice reads the answer
     else laugh(false);
     sendHeight();
