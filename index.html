@@ -427,7 +427,7 @@
         body: JSON.stringify({ text, voice: sameVoice ? roundVoice : '', last: lastVoice }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.audio) throw new Error(d.error || 'The voice got the giggles. Please try again.');
+      if (!r.ok || !d.audio) throw new Error((d.error || 'The voice got the giggles. Please try again.') + (d.code ? ' (code ' + d.code + ')' : ''));
       roundVoice = d.voice; lastVoice = d.voice;
       $('nlVoice').textContent = 'Read by ' + d.name;
       voicePlayer.src = 'data:audio/mpeg;base64,' + d.audio;
