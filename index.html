@@ -29,7 +29,9 @@
   }
   .eyebrow { color: var(--gold); font-weight: 600; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 12px; }
   h2 { font-family: 'Fraunces', Georgia, serif; color: #fff; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; margin-bottom: 8px; }
-  .tagline { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(15px, 3.4vw, 18px); font-weight: 600; margin-bottom: 14px; }
+  .tagline { font-family: 'Fraunces', Georgia, serif; color: var(--gold-soft); font-size: clamp(15px, 3.4vw, 18px); font-weight: 600; margin-bottom: 4px; }
+  .sub-line { font-size: 14px; color: var(--text-light); margin: 0 auto 14px; max-width: 620px; }
+  .sub-line b { color: var(--gold); }
 
   .in-row { display: flex; gap: 10px; max-width: 760px; margin: 0 auto; }
   .in-row input, .ask-row textarea {
@@ -145,6 +147,7 @@
   <div class="eyebrow">Learn...Wow! Laugh Break</div>
   <h2>Need a Laugh?</h2>
   <p class="tagline">Tell me anything.</p>
+  <p class="sub-line"><b>Enter a subject</b> and we'll try to make you laugh.</p>
 
   <div class="in-row">
     <input type="text" id="nlTopic" maxlength="200" autocomplete="off" aria-label="Your topic (optional)">
