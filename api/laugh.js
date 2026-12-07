@@ -22,6 +22,19 @@ const R_TOK = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 
 const KINDS = ["pun", "riddle", "joke", "image"];
 
+// Mix-it-up lists: every laugh gets a random topic (when blank), a random angle and a random spark word,
+// and the last 40 laughs told site-wide are sent as "don't repeat", so visitors don't keep seeing the same one.
+const TOPICS = ["pets","dogs","cats","goldfish","hamsters","the weather","snow days","rainy days","summer vacation","the beach","camping","school","homework","the school bus","lunchboxes","teachers","libraries","cooking","baking","pizza","pancakes","sandwiches","vegetables","fruit","ice cream","breakfast cereal","leftovers","grocery shopping","phones","video calls","computers","robots","the internet","TV remotes","Mondays","Fridays","weekends","birthdays","holidays","socks","shoes","laundry","hats","coffee","tea","the dentist","haircuts","sleep","alarm clocks","traffic","cars","bicycles","trains","airplanes","elevators","the zoo","farm animals","bugs","birds","the ocean","space","the moon","planets","dinosaurs","gardening","houseplants","sports","baseball","soccer","basketball","bowling","golf","music","pianos","drums","art class","math","spelling","history","science class","magic tricks","the mail","money","banks","the library","museums","board games","puzzles","clocks","calendars","umbrellas","trees","mountains","rivers","fishing","pirates","knights and castles","superheroes (made up)","ghosts (friendly)","detectives","doctors' checkups","fire trucks","construction","the post office","road trips","hotels","restaurants","waiters","chefs","the gym","yoga","running late","grandparents","siblings","neighbors","office life","meetings","printers","passwords","emails","spreadsheets","the moon landing","inventors","electricity","light bulbs","magnets","volcanoes","weather forecasts","seasons","fall leaves","winter coats","spring cleaning"];
+const ANGLES = {
+  pun: ["a play on a word that sounds like another word","a double meaning","a food pun","an animal pun","a job or workplace pun","a science pun","a pun told as a short headline","a pun about a common saying, slightly twisted"],
+  riddle: ["an everyday object","an animal","something in nature","something in the kitchen","a place","a word or letter riddle","something in space or the sky","a body of water or weather","a riddle with a sneaky twist on the wording","a 'what gets bigger the more you take away' style logic riddle (a NEW one)","something in school","a tool or machine"],
+  joke: ["a knock-knock joke","a 'why did the...' joke","a 'what do you call...' joke","a short two-line story with a twist","a silly 'what's the difference between' joke","an animal doing a human job","a misunderstanding between two objects","a joke about an everyday frustration"],
+  image: ["animals doing human jobs","objects with feelings","a tiny mix-up with big consequences","an unexpected size difference","food in a silly situation","a pet outsmarting its owner","a sport played by unlikely players","weather causing silly trouble"],
+};
+const SPARKS = ["banana","umbrella","penguin","toaster","snail","rocket","pickle","kangaroo","balloon","octopus","waffle","cactus","giraffe","sandcastle","spaghetti","owl","trampoline","jellybean","lighthouse","broccoli","zipper","flamingo","teapot","hedgehog","marshmallow","skateboard","walrus","popcorn","raccoon","yo-yo","noodle","tornado","bubble","llama","crayon","sloth","pretzel","submarine","ladybug","mitten"];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const FAMOUS = "Avoid the famous old standards (for example the clock with hands and a face, 'what has keys but can't open locks', 'what gets wetter as it dries', the chicken crossing the road, 'what has an eye but can't see'). Write something people haven't heard a hundred times.";
+
 const RULES = `You write quick, clean laughs for "Need a Laugh?", a small widget on the Learn...Wow! learning site. Visitors of all ages (kids, parents, grandparents) tap Pun, Riddle, Joke or Funny Image, sometimes with a topic.
 
 THE LAUGH
@@ -124,9 +137,17 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: "We've told a lot of jokes today! Please come back tomorrow." });
   }
 
-  let ask = `TYPE: ${kind}\nTOPIC: ${topic || "(blank: you pick)"}`;
+  // site-wide recent laughs of this type (so different visitors don't get the same one)
+  const recentKey = `lwlaugh:recent:${kind}`;
+  const recent = ((await redis(["LRANGE", recentKey, 0, 39])) || []).map((t) => clean(t, 200)).filter(Boolean);
+  const allTold = [...new Set([...told, ...recent])].slice(0, 46);
+
+  let ask = `TYPE: ${kind}\nTOPIC: ${topic || pick(TOPICS) + " (picked at random for you)"}`;
+  ask += `\nANGLE: ${pick(ANGLES[kind])}`;
+  ask += `\nSPARK WORD (work it in only if it helps, otherwise ignore it): ${pick(SPARKS)}`;
+  ask += `\n${FAMOUS}`;
   if (reason) ask += `\nREASON: ${reason}`;
-  if (told.length) ask += `\nALREADY TOLD:\n- ${told.join("\n- ")}`;
+  if (allTold.length) ask += `\nALREADY TOLD (never repeat these or reuse their answers):\n- ${allTold.join("\n- ")}`;
 
   try {
     let j = null;
@@ -144,6 +165,11 @@ export default async function handler(req, res) {
       reveal: clean(j.reveal, 400),
       ticket: null,
     };
+
+    if (outKind !== "care" && outKind !== "redirect") {
+      await redis(["LPUSH", recentKey, clean(out.text + (out.reveal ? " / " + out.reveal : ""), 200)]);
+      await redis(["LTRIM", recentKey, 0, 39]);
+    }
 
     if (outKind !== "care") {
       // count it (care messages never count)
